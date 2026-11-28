@@ -8,6 +8,11 @@ import './premium.css'
 import './motion.css'
 import './navigation.css'
 
+const supportApi = (import.meta.env.VITE_SUPPORT_API_URL ?? '').replace(/\/$/, '')
+const adsEndpoint = import.meta.env.VITE_ADS_CONVERSIONS_ENABLED === 'true' && supportApi
+  ? `${supportApi}/v1/ads/conversions`
+  : undefined
+
 const redirectTo = canonicalRedirect(
   window.location.pathname,
   window.location.search,
@@ -26,7 +31,7 @@ if (redirectTo) {
   const guideData: GuidePageData | undefined = guidePayload ? JSON.parse(guidePayload) : undefined
   const app = (
     <StrictMode>
-      <App initialPage={page} guideData={guideData} />
+      <App initialPage={page} guideData={guideData} adsEndpoint={adsEndpoint} />
     </StrictMode>
   )
   if (root.querySelector('[data-prerendered="true"]') && !route?.isAlias) {

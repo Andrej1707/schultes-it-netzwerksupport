@@ -9,6 +9,7 @@
   },
   "vars": {
     "ALLOWED_ORIGINS": "https://schultes-it.de",
+    "OPENAI_ADS_PIXEL_ID": "Kyi4m83tXUsKJQJdphDDQ5",
     "TURNSTILE_HOSTNAMES": "schultes-it.de",
     "OPENAI_MODEL": "gpt-5.6-terra",
     "DAILY_TOKEN_LIMIT": "1000000",
@@ -19,6 +20,13 @@
     "IP_HOURLY_LIMIT": "100",
     "IP_DAILY_LIMIT": "150"
   },
+  "ratelimits": [
+    {
+      "name": "ADS_CONVERSION_RATE_LIMIT",
+      "namespace_id": "718391",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ],
   "durable_objects": {
     "bindings": [
       {

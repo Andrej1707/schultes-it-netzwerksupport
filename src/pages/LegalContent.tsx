@@ -220,6 +220,39 @@ export function PrivacyContent() {
           . Es werden weiterhin keine Werbe-Cookies oder externen Schriftarten
           geladen.
         </p>
+        <h2 id="werbemessung">Optionale Werbemessung für ChatGPT-Anzeigen</h2>
+        <p>
+          Wenn du über eine ChatGPT-Anzeige auf diese Website kommst und der
+          Werbemessung zustimmst, wird die Anzeigenkennung aus dem Link
+          im lokalen Speicher deines Browsers abgelegt und bis zu 30 Tage
+          verwendet. Nach Ablauf wird sie beim nächsten Zugriff auf diesen
+          Speicher gelöscht. Deine Einstellung wird dort gesondert gespeichert.
+        </p>
+        <p>
+          Bei einem Klick auf einen Telefon- oder E-Mail-Link übermittelt die
+          Website die Anzeigenkennung, die Klickart und eine zufällige
+          Ereigniskennung an das Website-Backend bei Cloudflare. Von dort
+          werden die Ereignisdaten mit dem Zeitpunkt und der Website-Adresse
+          an OpenAI zur Zuordnung zur Anzeige gesendet. Der tatsächliche
+          Anruf oder Versand einer E-Mail, Gesprächs- und Nachrichteninhalte
+          werden dabei nicht erfasst.
+        </p>
+        <p>
+          Die Verarbeitung erfolgt auf Grundlage deiner Einwilligung nach
+          Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG. Über „Werbemessung“
+          in der Fußzeile kannst du deine Einwilligung jederzeit für die Zukunft
+          widerrufen. Dabei wird die gespeicherte Anzeigenkennung entfernt.
+          Eine Verarbeitung außerhalb der EU kann nicht ausgeschlossen werden.
+          Weitere Informationen findest du in der{' '}
+          <a
+            href="https://openai.com/policies/privacy-policy/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Datenschutzerklärung von OpenAI <ExternalLink aria-hidden="true" />
+          </a>
+          .
+        </p>
       </section>
 
       <section>
@@ -314,7 +347,7 @@ export function PrivacyContent() {
       <section>
         <span>10 / STAND</span>
         <h2>Stand dieser Erklärung</h2>
-        <p>11. November 2026</p>
+        <p>28. November 2026</p>
       </section>
     </div>
   )
