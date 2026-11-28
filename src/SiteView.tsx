@@ -8,12 +8,16 @@ import { ImprintContent, PrivacyContent } from './pages/LegalContent'
 import { servicePageBySlug } from './content/services'
 import type { SitePage } from './site/types'
 
-export function SiteView({ page, guideData }: { page: SitePage; guideData?: GuidePageData }) {
+export function SiteView({ page, guideData, adsEndpoint }: {
+  page: SitePage
+  guideData?: GuidePageData
+  adsEndpoint?: string
+}) {
   const service = page.serviceSlug
     ? servicePageBySlug[page.serviceSlug]
     : undefined
   return (
-    <PremiumShell page={page}>
+    <PremiumShell page={page} adsEndpoint={adsEndpoint}>
       {page.path === '/' ? (
         <PremiumHomePage page={page} />
       ) : (page.kind === 'guides' || page.kind === 'guide') && guideData ? (
