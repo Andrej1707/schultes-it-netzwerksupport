@@ -5,7 +5,11 @@ import type { GuidePageData } from './content/guides/types'
 import { installPageMotion } from './site/motion'
 import { legacyFragmentRedirect } from './site/legacyFragments'
 
-export default function App({ initialPage, guideData }: { initialPage: SitePage; guideData?: GuidePageData }) {
+export default function App({ initialPage, guideData, adsEndpoint }: {
+  initialPage: SitePage
+  guideData?: GuidePageData
+  adsEndpoint?: string
+}) {
   useEffect(() => {
     const content = document.getElementById('main-content')
     if (content) return installPageMotion(content)
@@ -23,5 +27,5 @@ export default function App({ initialPage, guideData }: { initialPage: SitePage;
     window.addEventListener('hashchange', resolveLegacyHash)
     return () => window.removeEventListener('hashchange', resolveLegacyHash)
   }, [initialPage])
-  return <SiteView page={initialPage} guideData={guideData} />
+  return <SiteView page={initialPage} guideData={guideData} adsEndpoint={adsEndpoint} />
 }

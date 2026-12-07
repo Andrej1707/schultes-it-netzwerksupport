@@ -5,6 +5,7 @@ import { siteConfig } from '../site/config'
 import { serviceNavigationGroups } from '../site/navigation'
 import { createMenuHoverIntent } from '../site/menuHoverIntent'
 import type { SitePage } from '../site/types'
+import { AdvertisingMeasurement } from './AdvertisingMeasurement'
 
 export function PremiumImage({
   name,
@@ -63,7 +64,7 @@ function ServiceNavigation({ page, context }: { page: SitePage; context: 'menu' 
   )
 }
 
-export function PremiumShell({ page, children }: { page: SitePage; children: ReactNode }) {
+export function PremiumShell({ page, children, adsEndpoint }: { page: SitePage; children: ReactNode; adsEndpoint?: string }) {
   const menu = useRef<HTMLDetailsElement>(null)
   const summary = useRef<HTMLElement>(null)
   const contact = contactForPage(page)
@@ -284,6 +285,7 @@ export function PremiumShell({ page, children }: { page: SitePage; children: Rea
             <span>© {new Date().getFullYear()} Andrej Schultes</span>
             <a href="/impressum/">Impressum</a>
             <a href="/datenschutz/">Datenschutz</a>
+            {adsEndpoint && <AdvertisingMeasurement endpoint={adsEndpoint} />}
           </div>
         </div>
       </footer>

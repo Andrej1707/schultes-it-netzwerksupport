@@ -76,6 +76,10 @@ type Env = {
   TURNSTILE_HOSTNAMES?: string
   OPENAI_MODEL?: string
   OPENAI_BASE_URL?: string
+  OPENAI_ADS_CONVERSIONS_KEY?: string
+  OPENAI_ADS_PIXEL_ID?: string
+  OPENAI_ADS_VALIDATE_ONLY?: string
+  ADS_CONVERSION_RATE_LIMIT?: RateLimit
   TURNSTILE_VERIFY_URL?: string
   DAILY_TOKEN_LIMIT?: string
   SESSION_DAILY_TOKEN_LIMIT?: string
@@ -94,6 +98,10 @@ type Reservation = {
 }
 
 const DEFAULT_OPENAI_MODEL = 'gpt-5.6-terra'
+const ADS_CONVERSION_SOURCE = 'https://schultes-it.de/'
+const ADS_CONVERSION_BODY_LIMIT = 4_096
+const ADS_CONVERSION_TIMEOUT_MS = 5_000
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -655,6 +663,103 @@ async function handleChat(request: Request, env: Env) {
   })
 }
 
+async function readAdsConversion(request: Request): Promise<unknown> {
+  const tooLarge = () => json({ error: 'payload_too_large' }, 413)
+  if (Number(request.headers.get('Content-Length')) > ADS_CONVERSION_BODY_LIMIT) return tooLarge()
+
+  const reader = request.body?.getReader()
+  if (!reader) return null
+
+  const buffer = new Uint8Array(ADS_CONVERSION_BODY_LIMIT)
+  let received = 0
+  try {
+    while (true) {
+      const chunk = await reader.read()
+      if (chunk.done) break
+      if (received + chunk.value.byteLength > buffer.byteLength) {
+        await reader.cancel().catch(() => {})
+        return tooLarge()
+      }
+      buffer.set(chunk.value, received)
+      received += chunk.value.byteLength
+    }
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(buffer.subarray(0, received))
+    return JSON.parse(text) as unknown
+  } catch {
+    return null
+  } finally {
+    reader.releaseLock()
+  }
+}
+
+async function handleAdsConversion(request: Request, env: Env) {
+  const apiKey = env.OPENAI_ADS_CONVERSIONS_KEY?.trim()
+  const pixelId = env.OPENAI_ADS_PIXEL_ID?.trim()
+  const rateLimit = env.ADS_CONVERSION_RATE_LIMIT
+  if (!apiKey || !pixelId || !rateLimit || !env.HASH_SALT) {
+    return json({ error: 'service_unavailable' }, 503)
+  }
+  const mediaType = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+  if (mediaType !== 'application/json') return json({ error: 'unsupported_media_type' }, 415)
+
+  const body = await readAdsConversion(request)
+  if (body instanceof Response) return body
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return json({ error: 'invalid_event' }, 400)
+  }
+
+  const { eventName, eventId, oppref } = body as Record<string, unknown>
+  if (
+    Object.keys(body).length !== 3 ||
+    (eventName !== 'contact_phone_click' && eventName !== 'contact_email_click') ||
+    typeof eventId !== 'string' || !UUID_V4.test(eventId) ||
+    typeof oppref !== 'string' || !oppref || oppref.length > 1_024 || /[\s\p{Cc}]/u.test(oppref)
+  ) {
+    return json({ error: 'invalid_event' }, 400)
+  }
+
+  try {
+    const network = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+    const [networkKey, referenceKey] = await Promise.all([
+      hmac(`ads-network:${network}`, env.HASH_SALT),
+      hmac(`ads-reference:${oppref}`, env.HASH_SALT),
+    ])
+    const [networkLimit, referenceLimit] = await Promise.all([
+      rateLimit.limit({ key: networkKey }),
+      rateLimit.limit({ key: referenceKey }),
+    ])
+    if (!networkLimit.success || !referenceLimit.success) return json({ error: 'rate_limited' }, 429)
+
+    const endpoint = new URL('https://bzr.openai.com/v1/events')
+    endpoint.searchParams.set('pid', pixelId)
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        validate_only: env.OPENAI_ADS_VALIDATE_ONLY === 'true',
+        events: [{
+          id: eventId,
+          type: 'custom',
+          custom_event_name: eventName,
+          timestamp_ms: Date.now(),
+          source_url: ADS_CONVERSION_SOURCE,
+          action_source: 'web',
+          oppref,
+          opt_out: true,
+          data: { type: 'custom' },
+        }],
+      }),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(ADS_CONVERSION_TIMEOUT_MS),
+    })
+    await response.body?.cancel().catch(() => {})
+    if (response.ok) return new Response(null, { status: 204, headers: JSON_HEADERS })
+  } catch {
+    // Keep visitor identifiers and provider details out of logs and responses.
+  }
+  return json({ error: 'service_unavailable' }, 503)
+}
+
 export default {
   async fetch(request: Request, env: Env) {
     const origin = request.headers.get('Origin') ?? ''
@@ -672,6 +777,8 @@ export default {
         response = await handleSession(request, env)
       } else if (request.method === 'POST' && url.pathname === '/chat') {
         response = await handleChat(request, env)
+      } else if (request.method === 'POST' && url.pathname === '/v1/ads/conversions') {
+        response = await handleAdsConversion(request, env)
       } else {
         response = json({ error: 'not_found' }, 404)
       }
