@@ -1,10 +1,10 @@
 {
-  "version": "1.5.4",
+  "version": "1.5.5",
   "fileName": "rustdesk.exe",
   "platform": "windows-x86_64",
-  "sizeBytes": 26376216,
-  "sha256": "9661a978cf138453dfffd6db3140fd5a8775a66c98bc676d247db576388673e0",
-  "sourceUrl": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.exe",
-  "releaseUrl": "https://github.com/rustdesk/rustdesk/releases/tag/1.5.4",
-  "publishedAt": "2026-12-05T04:25:33Z"
+  "sizeBytes": 26389016,
+  "sha256": "24102101febd3cecd44a31b015c36221bb21bd5369a580435252b43353888cd9",
+  "sourceUrl": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.exe",
+  "releaseUrl": "https://github.com/rustdesk/rustdesk/releases/tag/1.5.5",
+  "publishedAt": "2026-12-08T11:40:02Z"
 }
